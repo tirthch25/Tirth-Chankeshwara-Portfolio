@@ -141,6 +141,7 @@ function Index() {
           <button className="md:hidden" onClick={() => setOpen(!open)} aria-label="Toggle menu">
             {open ? <X size={22} /> : <Menu size={22} />}
           </button>
+          </div>
         </nav>
         {open && (
           <ul className="border-t border-border bg-background px-6 py-4 md:hidden">
