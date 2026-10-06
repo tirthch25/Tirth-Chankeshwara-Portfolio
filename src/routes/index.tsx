@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Mail, Linkedin, Github, MapPin, ArrowUpRight, Menu, X, GraduationCap, Award, Download } from "lucide-react";
+import { Mail, Linkedin, Github, MapPin, ArrowUpRight, Menu, X, GraduationCap, Award, Download, Sun, Moon } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { submitContact } from "@/lib/contact.functions";
 
@@ -129,6 +129,8 @@ function Index() {
           <a href="#top" className="font-display text-xl font-semibold">
             Tirth<span className="text-primary">.</span>
           </a>
+          <div className="flex items-center gap-6">
+          <ThemeToggle />
           <ul className="hidden gap-8 text-sm font-medium text-muted-foreground md:flex">
             {nav.map(([id, l]) => (
               <li key={id}>
