@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Mail, Linkedin, Github, MapPin, ArrowUpRight, Menu, X, GraduationCap, Award, Download } from "lucide-react";
+import { Mail, Linkedin, Github, MapPin, ArrowUpRight, Menu, X, GraduationCap, Award, Download, Sun, Moon } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { submitContact } from "@/lib/contact.functions";
 
@@ -129,6 +129,8 @@ function Index() {
           <a href="#top" className="font-display text-xl font-semibold">
             Tirth<span className="text-primary">.</span>
           </a>
+          <div className="flex items-center gap-6">
+          <ThemeToggle />
           <ul className="hidden gap-8 text-sm font-medium text-muted-foreground md:flex">
             {nav.map(([id, l]) => (
               <li key={id}>
@@ -139,6 +141,7 @@ function Index() {
           <button className="md:hidden" onClick={() => setOpen(!open)} aria-label="Toggle menu">
             {open ? <X size={22} /> : <Menu size={22} />}
           </button>
+          </div>
         </nav>
         {open && (
           <ul className="border-t border-border bg-background px-6 py-4 md:hidden">
@@ -328,5 +331,29 @@ function ContactForm() {
       {status === "sent" && <p className="text-sm opacity-90">Thanks — your message was sent.</p>}
       {status === "error" && <p className="text-sm opacity-90">Something went wrong. Please email me directly.</p>}
     </form>
+  );
+}
+
+function ThemeToggle() {
+  const [dark, setDark] = useState(false);
+  useEffect(() => {
+    const d = localStorage.getItem("theme") === "dark";
+    setDark(d);
+    document.documentElement.classList.toggle("dark", d);
+  }, []);
+  const toggle = () => {
+    const d = !dark;
+    setDark(d);
+    document.documentElement.classList.toggle("dark", d);
+    localStorage.setItem("theme", d ? "dark" : "light");
+  };
+  return (
+    <button
+      onClick={toggle}
+      aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+      className="flex h-9 w-9 items-center justify-center rounded-full border border-border text-foreground transition-colors hover:border-primary hover:text-primary"
+    >
+      {dark ? <Sun size={17} /> : <Moon size={17} />}
+    </button>
   );
 }
