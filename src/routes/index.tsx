@@ -333,3 +333,27 @@ function ContactForm() {
     </form>
   );
 }
+
+function ThemeToggle() {
+  const [dark, setDark] = useState(false);
+  useEffect(() => {
+    const d = localStorage.getItem("theme") === "dark";
+    setDark(d);
+    document.documentElement.classList.toggle("dark", d);
+  }, []);
+  const toggle = () => {
+    const d = !dark;
+    setDark(d);
+    document.documentElement.classList.toggle("dark", d);
+    localStorage.setItem("theme", d ? "dark" : "light");
+  };
+  return (
+    <button
+      onClick={toggle}
+      aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+      className="flex h-9 w-9 items-center justify-center rounded-full border border-border text-foreground transition-colors hover:border-primary hover:text-primary"
+    >
+      {dark ? <Sun size={17} /> : <Moon size={17} />}
+    </button>
+  );
+}
