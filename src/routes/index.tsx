@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Mail, Linkedin, Github, MapPin, ArrowUpRight, Menu, X, GraduationCap, Award } from "lucide-react";
+import { Mail, Linkedin, Github, MapPin, ArrowUpRight, Menu, X, GraduationCap, Award, Download } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { submitContact } from "@/lib/contact.functions";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -19,6 +21,7 @@ export const Route = createFileRoute("/")({
 const EMAIL = "tirthchankeshwara@gmail.com";
 const LINKEDIN = "https://www.linkedin.com/in/tirth-chankeshwara/";
 const GITHUB = "https://github.com/tirthch25";
+const RESUME = "/Tirth_Chankeshwara_Resume.pdf";
 
 const nav = [
   ["about", "About"],
@@ -91,7 +94,7 @@ function Placeholder({ children }: { children: React.ReactNode }) {
 
 function SectionHead({ k, title }: { k: string; title: string }) {
   return (
-    <div className="reveal mb-12">
+    <div className="reveal mb-8 md:mb-12">
       <p className="text-xs font-semibold uppercase tracking-[0.25em] text-primary">{k}</p>
       <h2 className="mt-3 text-3xl md:text-4xl">{title}</h2>
     </div>
@@ -148,7 +151,7 @@ function Index() {
         )}
       </header>
 
-      <main id="top" className="mx-auto max-w-5xl px-6">
+      <main id="top" className="mx-auto max-w-5xl px-5 sm:px-6">
         {/* Hero */}
         <section className="flex min-h-[calc(100svh-4.5rem)] flex-col items-center justify-center py-16 text-center">
           <p className="reveal flex items-center gap-2 text-sm text-muted-foreground">
@@ -174,7 +177,7 @@ function Index() {
         </section>
 
         {/* About */}
-        <section id="about" className="py-24">
+        <section id="about" className="py-16 md:py-24">
           <SectionHead k="01 — About" title="A bit about me" />
           <div className="grid gap-10 md:grid-cols-[1.6fr_1fr]">
             <div className="reveal space-y-5 text-lg leading-relaxed text-muted-foreground">
@@ -202,7 +205,7 @@ function Index() {
         </section>
 
         {/* Experience */}
-        <section id="experience" className="py-24">
+        <section id="experience" className="py-16 md:py-24">
           <SectionHead k="02 — Experience" title="Where I've worked" />
           <ol className="relative border-l border-border pl-8">
             {experience.map((e) => (
@@ -226,7 +229,7 @@ function Index() {
         </section>
 
         {/* Skills */}
-        <section id="skills" className="py-24">
+        <section id="skills" className="py-16 md:py-24">
           <SectionHead k="03 — Skills" title="What I work with" />
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {skills.map(([cat, items]) => (
@@ -243,7 +246,7 @@ function Index() {
         </section>
 
         {/* Projects */}
-        <section id="projects" className="py-24">
+        <section id="projects" className="py-16 md:py-24">
           <SectionHead k="04 — Projects" title="Selected work" />
           <div className="grid gap-6 md:grid-cols-2">
             {projects.map((p, i) => (
@@ -292,5 +295,38 @@ function Index() {
         © {new Date().getFullYear()} Tirth Chankeshwara
       </footer>
     </div>
+  );
+}
+
+function ContactForm() {
+  const send = useServerFn(submitContact);
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const field = "w-full rounded-lg border border-primary-foreground/25 bg-primary-foreground/10 px-4 py-3 text-primary-foreground placeholder:text-primary-foreground/60 focus:border-primary-foreground/70 focus:outline-none";
+  return (
+    <form
+      className="space-y-4"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        const form = e.currentTarget;
+        const fd = new FormData(form);
+        setStatus("sending");
+        try {
+          await send({ data: { name: String(fd.get("name")), email: String(fd.get("email")), message: String(fd.get("message")) } });
+          form.reset();
+          setStatus("sent");
+        } catch {
+          setStatus("error");
+        }
+      }}
+    >
+      <input name="name" required maxLength={100} placeholder="Your name" className={field} />
+      <input name="email" type="email" required maxLength={255} placeholder="Your email" className={field} />
+      <textarea name="message" required maxLength={2000} rows={5} placeholder="Your message" className={field} />
+      <button disabled={status === "sending"} className="w-full rounded-full bg-background px-6 py-3 font-semibold text-foreground transition-transform hover:-translate-y-0.5 disabled:opacity-60">
+        {status === "sending" ? "Sending…" : "Send message"}
+      </button>
+      {status === "sent" && <p className="text-sm opacity-90">Thanks — your message was sent.</p>}
+      {status === "error" && <p className="text-sm opacity-90">Something went wrong. Please email me directly.</p>}
+    </form>
   );
 }
