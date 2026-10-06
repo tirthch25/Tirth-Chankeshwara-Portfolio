@@ -7,10 +7,10 @@ import { submitContact } from "@/lib/contact.functions";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Tirth Chankeshwara — AI/ML & Full-Stack Developer" },
-      { name: "description", content: "Portfolio of Tirth Chankeshwara, an AI/ML and full-stack developer building intelligent, data-driven applications." },
-      { property: "og:title", content: "Tirth Chankeshwara — AI/ML & Full-Stack Developer" },
-      { property: "og:description", content: "Machine learning, data analytics and full-stack projects by Tirth Chankeshwara." },
+      { title: "Tirth Chankeshwara — AI/ML Developer" },
+      { name: "description", content: "Portfolio of Tirth Chankeshwara, an AI/ML developer building intelligent, data-driven applications." },
+      { property: "og:title", content: "Tirth Chankeshwara — AI/ML Developer" },
+      { property: "og:description", content: "Machine learning, and data analytics projects by Tirth Chankeshwara." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -164,7 +164,7 @@ function Index() {
             Tirth Chankeshwara
           </h1>
           <p className="reveal mt-6 text-xl font-semibold text-primary md:text-2xl">
-            AI/ML & Full-Stack Developer
+            AI/ML Developer
           </p>
           <p className="reveal mt-4 max-w-xl text-lg text-muted-foreground">
             Turning data and machine learning into practical tools that solve real-world problems.
@@ -185,7 +185,7 @@ function Index() {
           <div className="grid gap-10 md:grid-cols-[1.6fr_1fr]">
             <div className="reveal space-y-5 text-lg leading-relaxed text-muted-foreground">
               <p>
-                I'm an AI/ML and full-stack developer with hands-on experience in machine learning, data analytics and
+                I'm an AI/ML developer with hands-on experience in machine learning, data analytics and
                 building intelligent applications with Python, FastAPI, Scikit-learn and PyTorch. Through internships at
                 C-DAC and Infosys Springboard, I've trained models on HPC infrastructure and shipped production-style web
                 platforms. I enjoy using emerging technologies to tackle real-world challenges.
@@ -279,7 +279,7 @@ function Index() {
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.25em] opacity-75">05 — Contact</p>
               <h2 className="mt-4 text-3xl md:text-5xl">Let's build something useful.</h2>
-              <p className="mt-4 max-w-md opacity-80">Open to roles and collaborations in AI/ML and full-stack development.</p>
+              <p className="mt-4 max-w-md opacity-80">Open to roles and collaborations in AI/ML development.</p>
               <a href={`mailto:${EMAIL}`} className="mt-8 inline-flex items-center gap-2 break-all opacity-90 hover:opacity-100">
                 <Mail size={18} /> {EMAIL}
               </a>
