@@ -150,9 +150,9 @@ function Index() {
 
       <main id="top" className="mx-auto max-w-5xl px-6">
         {/* Hero */}
-        <section className="flex min-h-[82vh] flex-col justify-center py-20">
+        <section className="flex min-h-[calc(100svh-4.5rem)] flex-col items-center justify-center py-16 text-center">
           <p className="reveal flex items-center gap-2 text-sm text-muted-foreground">
-            <MapPin size={15} /> Solapur, Maharashtra
+            <MapPin size={15} /> Pune, Maharashtra
           </p>
           <h1 className="reveal mt-6 text-5xl leading-[1.05] sm:text-6xl md:text-7xl">
             Tirth Chankeshwara
@@ -163,12 +163,12 @@ function Index() {
           <p className="reveal mt-4 max-w-xl text-lg text-muted-foreground">
             Turning data and machine learning into practical tools that solve real-world problems.
           </p>
-          <div className="reveal mt-10 flex flex-wrap gap-3">
+          <div className="reveal mt-10 flex flex-wrap justify-center gap-3">
             <a href="#projects" className="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-transform hover:-translate-y-0.5">
               View projects
             </a>
-            <a href="#contact" className="rounded-full border border-border px-6 py-3 text-sm font-semibold transition-colors hover:border-primary hover:text-primary">
-              Get in touch
+            <a href={RESUME} download className="inline-flex items-center gap-2 rounded-full border border-border px-6 py-3 text-sm font-semibold transition-colors hover:border-primary hover:text-primary">
+              <Download size={16} /> Download résumé
             </a>
           </div>
         </section>
@@ -264,25 +264,26 @@ function Index() {
                 </div>
               </a>
             ))}
-            <div className="reveal flex items-center justify-center rounded-xl border border-dashed border-border p-7 text-center">
-              <Placeholder>add another project or highlight here</Placeholder>
-            </div>
           </div>
         </section>
 
         {/* Contact */}
-        <section id="contact" className="py-24">
-          <div className="reveal rounded-2xl bg-primary px-8 py-16 text-center text-primary-foreground md:px-16">
-            <p className="text-xs font-semibold uppercase tracking-[0.25em] opacity-75">05 — Contact</p>
-            <h2 className="mt-4 text-3xl md:text-5xl">Let's build something useful.</h2>
-            <p className="mx-auto mt-4 max-w-md opacity-80">Open to roles and collaborations in AI/ML and full-stack development.</p>
-            <a href={`mailto:${EMAIL}`} className="mt-8 inline-flex items-center gap-2 break-all rounded-full bg-background px-6 py-3 font-semibold text-foreground transition-transform hover:-translate-y-0.5">
-              <Mail size={18} /> {EMAIL}
-            </a>
-            <div className="mt-8 flex justify-center gap-6">
-              <a href={LINKEDIN} target="_blank" rel="noreferrer" className="flex items-center gap-2 opacity-85 hover:opacity-100"><Linkedin size={18} /> LinkedIn</a>
-              <a href={GITHUB} target="_blank" rel="noreferrer" className="flex items-center gap-2 opacity-85 hover:opacity-100"><Github size={18} /> GitHub</a>
+        <section id="contact" className="py-16 md:py-24">
+          <div className="reveal grid gap-10 rounded-2xl bg-primary px-6 py-12 text-primary-foreground md:grid-cols-2 md:px-12 md:py-16">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.25em] opacity-75">05 — Contact</p>
+              <h2 className="mt-4 text-3xl md:text-5xl">Let's build something useful.</h2>
+              <p className="mt-4 max-w-md opacity-80">Open to roles and collaborations in AI/ML and full-stack development.</p>
+              <a href={`mailto:${EMAIL}`} className="mt-8 inline-flex items-center gap-2 break-all opacity-90 hover:opacity-100">
+                <Mail size={18} /> {EMAIL}
+              </a>
+              <div className="mt-4 flex flex-wrap gap-6">
+                <a href={LINKEDIN} target="_blank" rel="noreferrer" className="flex items-center gap-2 opacity-85 hover:opacity-100"><Linkedin size={18} /> LinkedIn</a>
+                <a href={GITHUB} target="_blank" rel="noreferrer" className="flex items-center gap-2 opacity-85 hover:opacity-100"><Github size={18} /> GitHub</a>
+                <a href={RESUME} download className="flex items-center gap-2 opacity-85 hover:opacity-100"><Download size={18} /> Résumé</a>
+              </div>
             </div>
+            <ContactForm />
           </div>
         </section>
       </main>
