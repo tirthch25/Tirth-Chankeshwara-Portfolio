@@ -8,15 +8,17 @@ Personal portfolio website for **Tirth Chankeshwara**, an AI/ML and Full-Stack D
 
 ## Features
 
-- **Modern editorial design** using Fraunces, Manrope, and JetBrains Mono with full light/dark mode (no flash on initial load).
-- **Interactive projects explorer** showcasing all 11 projects with:
+- **Dark architectural copper design** using **Syne**, **Manrope**, and **IBM Plex Mono** with a crisp hairline chassis grid and optional warm parchment light mode.
+- **Interactive AI/Data Stack Hero** with clickable stack layers highlighting real projects.
+- **Interactive Experience Timeline** with role tabs and detailed responsibility dossiers.
+- **Featured System Architecture Inspector** for **SmartHire AI** featuring clickable pipeline nodes (`Next.js Client` → `FastAPI Gateway` → `NLP & Embeddings` → `Gemini 2.5 Engine` → `PostgreSQL Store`).
+- **Interactive Projects Showcase** featuring all 11 projects with:
+  - Structured **Problem / Solution / Architecture / Key Decisions** breakdowns
   - Category filter tabs with live counts (`All`, `Full-Stack AI`, `ML & NLP`, `Analytics & BI`, `Full-Stack`)
-  - Real-time search across project titles, descriptions, categories, and tech stacks
-  - Featured showcase cards, status/metric badges, and direct links to source code and live demos
-- **Experience, Education & Certifications** timeline with stack tags and highlights.
-- **Sticky navigation bar** with scroll progress indicator, active section tracking, and responsive mobile drawer.
-- **Contact section** with one-click email copy and an optional server-side contact form backed by Supabase (gracefully falls back to direct email if env vars are not configured).
-- **Résumé download** served directly from `/Tirth_Chankeshwara_Resume.pdf`.
+  - Real-time search and `Expand all` / `Compact view` toggle
+  - Direct links to GitHub source code and live demos
+- **Technology Ecosystem** cluster tabs detailing every tool and its role.
+- **Contact section** with one-click email copy, résumé download, and an optional Supabase-backed contact form.
 
 ---
 

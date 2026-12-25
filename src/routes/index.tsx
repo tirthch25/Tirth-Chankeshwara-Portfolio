@@ -1,42 +1,37 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import {
+  ArrowRight,
   ArrowUp,
   ArrowUpRight,
-  Award,
-  BarChart3,
-  BrainCircuit,
   Check,
-  Code2,
+  ChevronDown,
   Copy,
-  Database,
   Download,
   ExternalLink,
   Github,
-  Globe,
-  GraduationCap,
-  Layers,
   Linkedin,
   Mail,
   MapPin,
   Menu,
   Moon,
   Search,
-  Sparkles,
   Sun,
-  Wrench,
   X,
 } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { submitContact } from "@/lib/contact.functions";
 import {
   EXPERIENCE,
+  FEATURED_SYSTEM,
+  HERO_LAYERS,
   PROFILE,
   PROJECT_CATEGORIES,
   PROJECTS,
-  SKILL_GROUPS,
+  SKILL_CLUSTERS,
   type Project,
   type ProjectCategory,
+  type SystemNode,
 } from "@/data/portfolio";
 
 export const Route = createFileRoute("/")({
@@ -46,13 +41,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Portfolio of Tirth Chankeshwara, an AI/ML and full-stack developer building intelligent, data-driven applications with Python, FastAPI, Next.js, PyTorch, and GenAI.",
+          "Portfolio of Tirth Chankeshwara, an AI/ML and full-stack developer building intelligent, data-driven applications with Python, FastAPI, Scikit-learn, XGBoost, Gemini & Next.js.",
       },
       { property: "og:title", content: `${PROFILE.name} — ${PROFILE.role}` },
       {
         property: "og:description",
         content:
-          "Explore 11 machine learning, GenAI, analytics, and full-stack projects by Tirth Chankeshwara.",
+          "11 machine learning, GenAI, analytics, and full-stack projects with architecture breakdowns and decisions by Tirth Chankeshwara.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -62,134 +57,480 @@ export const Route = createFileRoute("/")({
 });
 
 const NAV_ITEMS = [
-  ["about", "About"],
+  ["profile", "Profile"],
   ["experience", "Experience"],
-  ["skills", "Skills"],
+  ["system", "System"],
   ["projects", "Projects"],
+  ["skills", "Skills"],
   ["contact", "Contact"],
 ] as const;
 
-const SKILL_ICONS: Record<string, typeof Code2> = {
-  Languages: Code2,
-  "ML & GenAI": BrainCircuit,
-  "Data & Analytics": BarChart3,
-  "Web & APIs": Globe,
-  "Databases & Cache": Database,
-  "Tools & DevOps": Wrench,
-};
-
-function SectionHead({ k, title, subtitle }: { k: string; title: string; subtitle?: string }) {
+function SectionHeader({
+  kicker,
+  title,
+  subtitle,
+}: {
+  kicker: string;
+  title: string;
+  subtitle?: string;
+}) {
   return (
-    <div className="reveal mb-10 md:mb-12">
-      <p className="font-mono text-xs font-medium uppercase tracking-[0.22em] text-primary">{k}</p>
-      <h2 className="mt-3 text-3xl font-medium sm:text-4xl md:text-[2.6rem] md:leading-[1.1]">
+    <header className="reveal max-w-3xl">
+      <p className="font-mono text-[11px] font-medium uppercase tracking-[0.28em] text-copper">
+        {kicker}
+      </p>
+      <h2 className="mt-4 font-display text-3xl font-semibold leading-[1.08] tracking-tight text-paper sm:text-4xl lg:text-[2.85rem]">
         {title}
       </h2>
       {subtitle && (
-        <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground">{subtitle}</p>
+        <p className="mt-4 max-w-2xl text-base leading-relaxed text-paper-muted sm:text-lg">
+          {subtitle}
+        </p>
       )}
-    </div>
+    </header>
   );
 }
 
-function StatusPill({ project }: { project: Project }) {
+function StatusTag({ project }: { project: Project }) {
   if (project.status === "live") {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-600/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-emerald-800 dark:text-emerald-300">
-        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
-        {project.highlight}
+      <span className="inline-flex items-center gap-2 font-mono text-[10px] font-medium uppercase tracking-[0.22em] text-status">
+        <span className="h-1.5 w-1.5 rounded-full bg-status shadow-[0_0_8px_var(--status)]" />
+        {project.badge}
       </span>
     );
   }
   if (project.status === "in-progress") {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-600/35 bg-amber-500/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-amber-800 dark:text-amber-300">
-        <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
-        {project.highlight}
+      <span className="inline-flex items-center gap-2 font-mono text-[10px] font-medium uppercase tracking-[0.22em] text-copper">
+        <span className="h-1.5 w-1.5 rounded-full bg-copper" />
+        {project.badge}
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center rounded-full border border-border bg-secondary/70 px-2.5 py-0.5 font-mono text-[11px] font-medium text-secondary-foreground">
-      {project.highlight}
+    <span className="font-mono text-[10px] font-medium uppercase tracking-[0.22em] text-copper">
+      {project.badge}
     </span>
   );
 }
 
-function ProjectCard({ project, featured = false }: { project: Project; featured?: boolean }) {
+function ProjectCard({
+  project,
+  expanded,
+  onToggle,
+}: {
+  project: Project;
+  expanded: boolean;
+  onToggle: () => void;
+}) {
   return (
-    <article
-      className={`group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card transition-all duration-300 hover:-translate-y-1 hover:border-primary/45 hover:shadow-xl hover:shadow-accent/15 ${
-        featured ? "p-7 md:p-8" : "p-6"
-      }`}
-    >
+    <article className="group relative flex h-full flex-col border border-edge bg-surface p-6 transition-colors duration-200 hover:border-line sm:p-8">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-accent/80 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-copper to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
       />
 
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-          {project.category}
-        </span>
-        <StatusPill project={project} />
-      </div>
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <StatusTag project={project} />
+            <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-paper-dim">
+              {project.category}
+            </span>
+          </div>
+          <h3 className="mt-3 font-display text-2xl font-semibold leading-snug text-paper sm:text-[1.7rem]">
+            <a
+              href={project.liveUrl ?? project.githubUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="transition-colors hover:text-copper-bright"
+            >
+              {project.title}
+            </a>
+          </h3>
+        </div>
 
-      <h3
-        className={`mt-4 font-medium leading-snug text-card-foreground ${
-          featured ? "text-2xl md:text-[1.7rem]" : "text-xl"
-        }`}
-      >
-        <a
-          href={project.liveUrl ?? project.githubUrl}
-          target="_blank"
-          rel="noreferrer"
-          className="transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          {project.title}
-        </a>
-      </h3>
-
-      <p className="mt-3 flex-1 text-sm leading-relaxed text-muted-foreground sm:text-[0.95rem]">
-        {project.summary}
-      </p>
-
-      <div className="mt-5 flex flex-wrap gap-1.5">
-        {project.tech.map((t) => (
-          <span
-            key={t}
-            className="rounded-md border border-border/70 bg-background/70 px-2 py-0.5 font-mono text-[11px] text-foreground/80"
-          >
-            {t}
-          </span>
-        ))}
-      </div>
-
-      <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-border/70 pt-4">
-        <a
-          href={project.githubUrl}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-foreground transition-colors hover:text-primary"
-        >
-          <Github size={15} /> Source code
-          <ArrowUpRight
-            size={14}
-            className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-          />
-        </a>
-        {project.liveUrl && (
+        <div className="flex shrink-0 flex-col items-end gap-2">
+          {project.liveUrl && (
+            <a
+              href={project.liveUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-copper transition-colors hover:text-copper-bright"
+            >
+              Live <ExternalLink size={11} />
+            </a>
+          )}
           <a
-            href={project.liveUrl}
+            href={project.githubUrl}
             target="_blank"
             rel="noreferrer"
-            className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-primary px-3.5 py-1.5 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+            className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.18em] text-paper-dim transition-colors hover:text-paper"
           >
-            <ExternalLink size={13} /> Live demo
+            GitHub <ArrowUpRight size={11} />
           </a>
+        </div>
+      </div>
+
+      <p className="mt-4 text-sm leading-relaxed text-paper-muted">{project.summary}</p>
+
+      {/* Problem & Solution always visible (mirrors reference card anatomy) */}
+      <dl className="mt-6 space-y-4 border-t border-edge pt-5 text-sm">
+        <div>
+          <dt className="font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-copper">
+            Problem
+          </dt>
+          <dd className="mt-1 leading-relaxed text-paper-muted">{project.problem}</dd>
+        </div>
+        <div>
+          <dt className="font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-copper">
+            Solution
+          </dt>
+          <dd className="mt-1 leading-relaxed text-paper-muted">{project.solution}</dd>
+        </div>
+
+        {expanded && (
+          <>
+            <div>
+              <dt className="font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-copper">
+                Architecture
+              </dt>
+              <dd>
+                <ul className="mt-1.5 space-y-1.5 text-paper-muted">
+                  {project.architecture.map((line) => (
+                    <li key={line} className="flex gap-2.5">
+                      <span className="mt-2 h-1 w-2.5 shrink-0 bg-copper/70" />
+                      <span>{line}</span>
+                    </li>
+                  ))}
+                </ul>
+              </dd>
+            </div>
+            <div>
+              <dt className="font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-copper">
+                Key Decisions
+              </dt>
+              <dd>
+                <ul className="mt-1.5 space-y-1.5 text-paper-muted">
+                  {project.decisions.map((line) => (
+                    <li key={line} className="flex gap-2.5">
+                      <span className="mt-2 h-1 w-2.5 shrink-0 bg-status/70" />
+                      <span>{line}</span>
+                    </li>
+                  ))}
+                </ul>
+              </dd>
+            </div>
+          </>
         )}
+      </dl>
+
+      <div className="mt-auto pt-6">
+        <div className="flex flex-wrap gap-1.5">
+          {project.tech.map((t) => (
+            <span
+              key={t}
+              className="border border-edge bg-surface-2 px-2 py-0.5 font-mono text-[10px] text-paper-muted"
+            >
+              {t}
+            </span>
+          ))}
+        </div>
+
+        <div className="mt-5 flex items-center justify-between gap-4 border-t border-edge pt-4">
+          <button
+            type="button"
+            onClick={onToggle}
+            className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-copper transition-colors hover:text-copper-bright"
+          >
+            {expanded ? "Hide breakdown" : "Architecture & decisions"}
+            <ChevronDown
+              size={13}
+              className={`transition-transform duration-200 ${expanded ? "rotate-180" : ""}`}
+            />
+          </button>
+
+          <a
+            href={project.githubUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-paper-muted transition-colors hover:text-paper"
+          >
+            <Github size={13} /> Source
+          </a>
+        </div>
       </div>
     </article>
+  );
+}
+
+function HeroChassis() {
+  const [selectedId, setSelectedId] = useState(HERO_LAYERS[0]?.id ?? "data");
+  const activeLayer = HERO_LAYERS.find((l) => l.id === selectedId) ?? HERO_LAYERS[0]!;
+
+  return (
+    <div className="reveal relative border border-edge-strong bg-surface/90 p-5 backdrop-blur-sm sm:p-6">
+      <div className="flex items-center justify-between border-b border-edge pb-4">
+        <div className="flex items-center gap-2.5">
+          <span className="h-2 w-2 rounded-full bg-status shadow-[0_0_8px_var(--status)]" />
+          <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-paper-muted">
+            AI / Data Engineering Stack
+          </span>
+        </div>
+        <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-copper">
+          4 layers
+        </span>
+      </div>
+
+      <div className="mt-5 space-y-2.5">
+        {HERO_LAYERS.map((layer, idx) => {
+          const isSelected = layer.id === activeLayer.id;
+          return (
+            <button
+              key={layer.id}
+              type="button"
+              onClick={() => setSelectedId(layer.id)}
+              className={`group relative flex w-full items-center justify-between border px-4 py-3.5 text-left transition-all ${
+                isSelected
+                  ? "border-copper bg-copper-dim"
+                  : "border-edge bg-surface-2/60 hover:border-line"
+              }`}
+            >
+              <div className="min-w-0">
+                <div className="flex items-center gap-3">
+                  <span
+                    className={`font-mono text-[10px] tracking-[0.2em] ${
+                      isSelected ? "text-copper-bright" : "text-paper-dim"
+                    }`}
+                  >
+                    {layer.index}
+                  </span>
+                  <span className="font-display text-base font-semibold text-paper">
+                    {layer.name}
+                  </span>
+                </div>
+                <p className="mt-1 pl-7 font-mono text-[10px] text-paper-muted">{layer.meta}</p>
+              </div>
+              <ArrowRight
+                size={14}
+                className={`shrink-0 transition-transform ${
+                  isSelected
+                    ? "translate-x-0.5 text-copper-bright"
+                    : "text-paper-dim group-hover:translate-x-0.5 group-hover:text-paper"
+                }`}
+              />
+              {idx < HERO_LAYERS.length - 1 && (
+                <span
+                  aria-hidden="true"
+                  className="animate-pulse-line pointer-events-none absolute -bottom-2.5 left-6 h-2.5 w-[1px] bg-copper/60"
+                />
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="mt-5 border-t border-edge pt-4">
+        <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-copper">
+          Layer {activeLayer.index} · {activeLayer.name}
+        </p>
+        <p className="mt-1.5 text-xs leading-relaxed text-paper-muted">{activeLayer.detail}</p>
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          {activeLayer.projects.map((name) => (
+            <span
+              key={name}
+              className="border border-edge bg-ink px-2 py-0.5 font-mono text-[10px] text-copper-bright"
+            >
+              {name}
+            </span>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function FeaturedSystemSection() {
+  const [activeNodeId, setActiveNodeId] = useState<string>(FEATURED_SYSTEM.nodes[1]?.id ?? "api");
+  const activeNode: SystemNode =
+    FEATURED_SYSTEM.nodes.find((n) => n.id === activeNodeId) ?? FEATURED_SYSTEM.nodes[0]!;
+
+  return (
+    <section
+      id="system"
+      className="relative scroll-mt-20 border-t border-edge bg-ink px-5 py-24 sm:px-8 lg:py-32"
+    >
+      <div className="mx-auto max-w-7xl">
+        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+          <SectionHeader
+            kicker={FEATURED_SYSTEM.kicker}
+            title={FEATURED_SYSTEM.title}
+            subtitle={FEATURED_SYSTEM.description}
+          />
+          <div className="reveal flex flex-wrap gap-3">
+            <a
+              href={FEATURED_SYSTEM.liveUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 bg-copper px-5 py-2.5 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-ink transition-colors hover:bg-copper-bright"
+            >
+              Live Demo <ExternalLink size={13} />
+            </a>
+            <a
+              href={FEATURED_SYSTEM.githubUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 border border-edge-strong px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.18em] text-paper-muted transition-colors hover:border-copper hover:text-paper"
+            >
+              <Github size={13} /> Source Code
+            </a>
+          </div>
+        </div>
+
+        <div className="reveal mt-8 flex flex-wrap gap-2">
+          {FEATURED_SYSTEM.tech.map((t) => (
+            <span
+              key={t}
+              className="border border-edge bg-surface px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-paper-muted"
+            >
+              {t}
+            </span>
+          ))}
+        </div>
+
+        {/* Interactive Node Diagram + Inspector */}
+        <div className="reveal mt-10 grid gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
+          <div className="chassis-grid relative border border-edge bg-surface p-6 sm:p-8">
+            <div className="flex items-center justify-between gap-3">
+              <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-paper-dim">
+                Request & AI Pipeline · Click a node to inspect
+              </p>
+              <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-status">
+                <span className="h-1.5 w-1.5 rounded-full bg-status" />
+                Live on Vercel
+              </span>
+            </div>
+
+            <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {FEATURED_SYSTEM.nodes.map((node, i) => {
+                const selected = node.id === activeNode.id;
+                return (
+                  <button
+                    key={node.id}
+                    type="button"
+                    onClick={() => setActiveNodeId(node.id)}
+                    className={`relative flex flex-col items-start border p-4 text-left transition-all ${
+                      selected
+                        ? "border-copper bg-copper-dim shadow-[0_0_0_1px_var(--copper)]"
+                        : "border-edge-strong bg-ink/85 hover:border-line"
+                    } ${i === 4 ? "sm:col-span-2 lg:col-span-2" : ""}`}
+                  >
+                    <div className="flex w-full items-center justify-between gap-2">
+                      <span
+                        className={`font-mono text-[10px] tracking-[0.18em] ${
+                          selected ? "text-copper-bright" : "text-paper-dim"
+                        }`}
+                      >
+                        0{i + 1} · {node.tag}
+                      </span>
+                      <span
+                        className={`h-2 w-2 rounded-full ${
+                          node.kind === "ai"
+                            ? "bg-copper"
+                            : node.kind === "data"
+                              ? "bg-status"
+                              : selected
+                                ? "bg-copper-bright"
+                                : "bg-paper-dim/40"
+                        }`}
+                      />
+                    </div>
+                    <span className="mt-3 font-display text-lg font-semibold text-paper">
+                      {node.label}
+                    </span>
+                    <span className="mt-1 font-mono text-[10px] text-paper-dim">
+                      {node.connectsTo.length > 0
+                        ? `→ ${node.connectsTo.join(", ")}`
+                        : "persistent storage"}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Flow bar */}
+            <svg
+              aria-hidden="true"
+              className="mt-7 h-5 w-full overflow-visible"
+              viewBox="0 0 600 20"
+              preserveAspectRatio="none"
+            >
+              <line x1="0" y1="10" x2="600" y2="10" stroke="var(--line)" strokeWidth="1" />
+              <line
+                x1="0"
+                y1="10"
+                x2="600"
+                y2="10"
+                stroke="var(--copper)"
+                strokeWidth="1.5"
+                strokeDasharray="6 6"
+                className="animate-flow-dash"
+              />
+            </svg>
+            <div className="mt-1 flex justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-paper-dim">
+              <span>Upload</span>
+              <span>Parse & Embed</span>
+              <span>LLM Reasoning</span>
+              <span>Scorecard</span>
+            </div>
+          </div>
+
+          {/* Node Inspector */}
+          <div className="flex flex-col border border-edge bg-surface-2/60 p-6 sm:p-7">
+            <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-copper">
+              Node Inspector · {activeNode.tag}
+            </p>
+            <h3 className="mt-3 font-display text-2xl font-semibold text-paper">
+              {activeNode.label}
+            </h3>
+            <p className="mt-3 text-sm leading-relaxed text-paper-muted">
+              {activeNode.description}
+            </p>
+
+            <div className="mt-6 border-t border-edge pt-5">
+              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-copper">
+                Responsible For
+              </p>
+              <ul className="mt-3 space-y-2 text-sm text-paper-muted">
+                {activeNode.responsibilities.map((r) => (
+                  <li key={r} className="flex gap-2.5">
+                    <span className="mt-2 h-1 w-2.5 shrink-0 bg-copper" />
+                    <span>{r}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="mt-auto pt-6">
+              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-paper-dim">
+                Stack
+              </p>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {activeNode.tech.map((t) => (
+                  <span
+                    key={t}
+                    className="border border-edge bg-ink px-2 py-0.5 font-mono text-[10px] text-copper-bright"
+                  >
+                    {t}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -197,10 +538,20 @@ function Index() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
-  const [activeSection, setActiveSection] = useState<string>("");
+  const [activeSection, setActiveSection] = useState("profile");
+  const [activeExpIdx, setActiveExpIdx] = useState(0);
   const [category, setCategory] = useState<ProjectCategory>("All");
   const [query, setQuery] = useState("");
+  const [expandedIds, setExpandedIds] = useState<Set<string>>(
+    () => new Set(["smarthire-ai", "crop-advisor"]),
+  );
+  const [activeClusterId, setActiveClusterId] = useState<string>(
+    SKILL_CLUSTERS[0]?.id ?? "languages",
+  );
   const [copiedEmail, setCopiedEmail] = useState(false);
+
+  const activeExp = EXPERIENCE[activeExpIdx] ?? EXPERIENCE[0]!;
+  const activeCluster = SKILL_CLUSTERS.find((c) => c.id === activeClusterId) ?? SKILL_CLUSTERS[0]!;
 
   const categoryCounts = useMemo(() => {
     const counts: Record<ProjectCategory, number> = {
@@ -210,32 +561,45 @@ function Index() {
       "Analytics & BI": 0,
       "Full-Stack": 0,
     };
-    for (const p of PROJECTS) {
-      counts[p.category] += 1;
-    }
+    for (const p of PROJECTS) counts[p.category] += 1;
     return counts;
   }, []);
 
   const filteredProjects = useMemo(() => {
     const q = query.trim().toLowerCase();
     return PROJECTS.filter((p) => {
-      const matchesCategory = category === "All" || p.category === category;
-      if (!matchesCategory) return false;
+      if (category !== "All" && p.category !== category) return false;
       if (!q) return true;
       return (
         p.title.toLowerCase().includes(q) ||
         p.summary.toLowerCase().includes(q) ||
+        p.problem.toLowerCase().includes(q) ||
+        p.solution.toLowerCase().includes(q) ||
         p.category.toLowerCase().includes(q) ||
         p.tech.some((t) => t.toLowerCase().includes(q))
       );
     });
   }, [category, query]);
 
-  const showFeaturedSplit = category === "All" && !query.trim();
-  const featuredProjects = showFeaturedSplit ? filteredProjects.filter((p) => p.featured) : [];
-  const gridProjects = showFeaturedSplit
-    ? filteredProjects.filter((p) => !p.featured)
-    : filteredProjects;
+  const toggleProject = (id: string) => {
+    setExpandedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const allExpanded =
+    filteredProjects.length > 0 && filteredProjects.every((p) => expandedIds.has(p.id));
+
+  const toggleAllProjects = () => {
+    if (allExpanded) {
+      setExpandedIds(new Set());
+    } else {
+      setExpandedIds(new Set(PROJECTS.map((p) => p.id)));
+    }
+  };
 
   useEffect(() => {
     const revealIo = new IntersectionObserver(
@@ -254,9 +618,7 @@ function Index() {
     const sectionIo = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setActiveSection(entry.target.id);
-          }
+          if (entry.isIntersecting) setActiveSection(entry.target.id);
         }
       },
       { rootMargin: "-35% 0px -55% 0px", threshold: 0 },
@@ -265,7 +627,7 @@ function Index() {
 
     const onScroll = () => {
       const y = window.scrollY;
-      setScrolled(y > 12);
+      setScrolled(y > 24);
       const max = document.documentElement.scrollHeight - window.innerHeight;
       setScrollProgress(max > 0 ? Math.min(100, (y / max) * 100) : 0);
     };
@@ -289,365 +651,368 @@ function Index() {
   };
 
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-background text-foreground">
-      {/* Sticky Header */}
+    <div className="min-h-screen overflow-x-clip bg-ink text-paper">
+      {/* Fixed Architectural Header */}
       <header
-        className={`sticky top-0 z-50 transition-all duration-300 ${
-          scrolled
-            ? "border-b border-border/80 bg-background/85 backdrop-blur-md"
-            : "bg-background/40 backdrop-blur-sm"
+        className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
+          scrolled ? "border-b border-edge bg-ink/90 backdrop-blur-md" : "bg-transparent"
         }`}
       >
-        <div
-          aria-hidden="true"
-          className="h-[2px] bg-primary transition-[width] duration-150"
-          style={{ width: `${scrollProgress}%` }}
-        />
-        <nav className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3.5 sm:px-6">
-          <a href="#top" className="font-display text-xl font-semibold tracking-tight">
-            {PROFILE.firstName}
-            <span className="text-accent">.</span>
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8">
+          <a href="#top" className="flex items-center gap-3">
+            <span className="inline-flex h-8 w-8 items-center justify-center border border-copper bg-copper-dim font-mono text-[11px] font-semibold tracking-wider text-copper-bright">
+              {PROFILE.initials}
+            </span>
+            <span className="font-display text-sm font-semibold tracking-wide text-paper sm:text-base">
+              {PROFILE.name}
+            </span>
           </a>
 
-          <div className="flex items-center gap-3 md:gap-7">
-            <ul className="hidden items-center gap-7 text-sm font-medium text-muted-foreground md:flex">
-              {NAV_ITEMS.map(([id, label]) => {
-                const isActive = activeSection === id;
-                return (
-                  <li key={id}>
-                    <a
-                      href={`#${id}`}
-                      className={`relative py-1 transition-colors hover:text-foreground ${
-                        isActive ? "text-foreground" : ""
-                      }`}
-                    >
-                      {label}
-                      {isActive && (
-                        <span className="absolute inset-x-0 -bottom-0.5 h-[2px] rounded-full bg-primary" />
-                      )}
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-
-            <a
-              href={PROFILE.resume}
-              download
-              className="hidden items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-semibold transition-colors hover:border-primary hover:text-primary lg:inline-flex"
-            >
-              <Download size={13} /> Résumé
-            </a>
-
-            <ThemeToggle />
-
-            <button
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border md:hidden"
-              onClick={() => setMenuOpen((prev) => !prev)}
-              aria-label="Toggle navigation menu"
-              aria-expanded={menuOpen}
-            >
-              {menuOpen ? <X size={18} /> : <Menu size={18} />}
-            </button>
-          </div>
-        </nav>
-
-        {menuOpen && (
-          <ul className="border-t border-border bg-background px-6 py-4 md:hidden">
-            {NAV_ITEMS.map(([id, label]) => (
-              <li key={id}>
+          <nav className="hidden items-center gap-6 lg:flex xl:gap-8">
+            {NAV_ITEMS.map(([id, label]) => {
+              const active = activeSection === id;
+              return (
                 <a
+                  key={id}
                   href={`#${id}`}
-                  onClick={() => setMenuOpen(false)}
-                  className={`block py-2.5 text-base font-medium ${
-                    activeSection === id ? "text-primary" : "text-foreground"
+                  className={`relative py-1 font-mono text-[11px] uppercase tracking-[0.18em] transition-colors ${
+                    active ? "text-copper-bright" : "text-paper-muted hover:text-paper"
                   }`}
                 >
                   {label}
+                  {active && <span className="absolute inset-x-0 -bottom-0.5 h-[1px] bg-copper" />}
                 </a>
-              </li>
-            ))}
-            <li className="pt-2">
+              );
+            })}
+          </nav>
+
+          <div className="flex items-center gap-2.5">
+            <ThemeToggle />
+            <a
+              href={PROFILE.resume}
+              download
+              className="hidden border border-edge-strong px-3.5 py-2 font-mono text-[10px] uppercase tracking-[0.18em] text-paper-muted transition-colors hover:border-copper hover:text-paper sm:inline-flex"
+            >
+              Resume
+            </a>
+            <a
+              href="#contact"
+              className="hidden bg-copper px-4 py-2 font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-ink transition-colors hover:bg-copper-bright sm:inline-flex"
+            >
+              Contact
+            </a>
+            <button
+              type="button"
+              onClick={() => setMenuOpen((prev) => !prev)}
+              aria-label="Toggle navigation menu"
+              aria-expanded={menuOpen}
+              className="inline-flex h-9 w-9 items-center justify-center border border-edge-strong text-paper lg:hidden"
+            >
+              {menuOpen ? <X size={17} /> : <Menu size={17} />}
+            </button>
+          </div>
+        </div>
+
+        {/* Scroll Progress Hairline */}
+        <div
+          aria-hidden="true"
+          className="h-[1px] bg-copper transition-[width] duration-150"
+          style={{ width: `${scrollProgress}%` }}
+        />
+
+        {menuOpen && (
+          <div className="border-b border-edge bg-ink px-5 py-5 lg:hidden">
+            <ul className="space-y-1">
+              {NAV_ITEMS.map(([id, label]) => (
+                <li key={id}>
+                  <a
+                    href={`#${id}`}
+                    onClick={() => setMenuOpen(false)}
+                    className={`block border-l-2 py-2.5 pl-4 font-mono text-xs uppercase tracking-[0.2em] ${
+                      activeSection === id
+                        ? "border-copper text-copper-bright"
+                        : "border-transparent text-paper-muted"
+                    }`}
+                  >
+                    {label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-5 flex flex-wrap gap-3 border-t border-edge pt-4">
               <a
                 href={PROFILE.resume}
                 download
                 onClick={() => setMenuOpen(false)}
-                className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
+                className="inline-flex items-center gap-2 border border-edge-strong px-4 py-2.5 font-mono text-[11px] uppercase tracking-[0.18em] text-paper"
               >
-                <Download size={15} /> Download résumé
+                <Download size={14} /> Resume
               </a>
-            </li>
-          </ul>
+              <a
+                href="#contact"
+                onClick={() => setMenuOpen(false)}
+                className="inline-flex items-center gap-2 bg-copper px-4 py-2.5 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-ink"
+              >
+                Contact
+              </a>
+            </div>
+          </div>
         )}
       </header>
 
       <main id="top">
-        {/* Hero */}
-        <section className="relative overflow-hidden">
-          <div aria-hidden="true" className="hero-backdrop pointer-events-none absolute inset-0" />
-          <div className="relative mx-auto flex min-h-[calc(100svh-4.5rem)] max-w-6xl flex-col justify-center px-5 py-16 sm:px-6 md:py-24">
-            <div className="mx-auto max-w-3xl text-center">
-              <div className="reveal inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-full border border-border bg-card/85 px-4 py-1.5 text-xs font-medium text-muted-foreground shadow-sm backdrop-blur-sm">
-                <span className="inline-flex items-center gap-1.5 text-foreground">
-                  <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                  {PROFILE.availability}
-                </span>
-                <span className="hidden text-border sm:inline">|</span>
-                <span className="inline-flex items-center gap-1">
-                  <MapPin size={12} /> {PROFILE.location}
-                </span>
-              </div>
+        {/* Hero Section */}
+        <section className="relative isolate min-h-[100svh] overflow-hidden pt-16">
+          <div
+            aria-hidden="true"
+            className="chassis-grid pointer-events-none absolute inset-0 opacity-75"
+          />
+          <div aria-hidden="true" className="hero-radial pointer-events-none absolute inset-0" />
 
-              <h1 className="reveal reveal-delay-1 mt-7 text-5xl font-medium leading-[1.03] sm:text-6xl md:text-7xl">
+          <div className="relative mx-auto grid min-h-[calc(100svh-4rem)] max-w-7xl items-center gap-12 px-5 py-16 sm:px-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-10 lg:py-12">
+            <div className="relative z-10 max-w-2xl">
+              <p className="reveal font-mono text-[11px] font-medium uppercase tracking-[0.32em] text-copper">
+                {PROFILE.kicker}
+              </p>
+
+              <h1 className="reveal mt-5 font-display text-5xl font-bold leading-[1.02] tracking-tight text-paper sm:text-6xl xl:text-7xl">
                 {PROFILE.name}
               </h1>
 
-              <p className="reveal reveal-delay-1 mt-5 text-lg font-semibold text-primary sm:text-xl md:text-2xl">
+              <p className="reveal mt-5 font-display text-xl font-medium text-copper-bright sm:text-2xl">
                 {PROFILE.role}
               </p>
 
-              <p className="reveal reveal-delay-2 mx-auto mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+              <p className="reveal mt-5 max-w-lg text-base leading-relaxed text-paper-muted sm:text-lg">
                 {PROFILE.tagline}
               </p>
 
-              <div className="reveal reveal-delay-2 mt-9 flex flex-wrap items-center justify-center gap-3">
+              <div className="reveal mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                 <a
                   href="#projects"
-                  className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
+                  className="w-full bg-copper px-6 py-3.5 text-center font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-ink transition-colors hover:bg-copper-bright sm:w-auto"
                 >
-                  <Sparkles size={15} /> Explore {PROJECTS.length} projects
+                  View My Projects
                 </a>
                 <a
                   href={PROFILE.resume}
                   download
-                  className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-6 py-3 text-sm font-semibold transition-all hover:-translate-y-0.5 hover:border-primary hover:text-primary"
+                  className="inline-flex w-full items-center justify-center gap-2 border border-edge-strong px-6 py-3.5 text-center font-mono text-[11px] uppercase tracking-[0.18em] text-paper-muted transition-colors hover:border-copper hover:text-paper sm:w-auto"
                 >
-                  <Download size={15} /> Download résumé
+                  <Download size={13} /> Download Resume
+                </a>
+                <a
+                  href="#contact"
+                  className="w-full border border-edge-strong px-6 py-3.5 text-center font-mono text-[11px] uppercase tracking-[0.18em] text-paper-muted transition-colors hover:border-copper hover:text-paper sm:w-auto"
+                >
+                  Contact Me
                 </a>
               </div>
 
-              <div className="reveal reveal-delay-3 mt-7 flex items-center justify-center gap-3">
-                <a
-                  href={PROFILE.github}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="GitHub profile"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card/80 text-muted-foreground transition-colors hover:border-primary hover:text-primary"
-                >
-                  <Github size={18} />
-                </a>
-                <a
-                  href={PROFILE.linkedin}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="LinkedIn profile"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card/80 text-muted-foreground transition-colors hover:border-primary hover:text-primary"
-                >
-                  <Linkedin size={18} />
-                </a>
-                <a
-                  href={`mailto:${PROFILE.email}`}
-                  aria-label="Email Tirth Chankeshwara"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-card/80 text-muted-foreground transition-colors hover:border-primary hover:text-primary"
-                >
-                  <Mail size={18} />
-                </a>
+              <div className="reveal mt-10 grid grid-cols-2 gap-x-8 gap-y-6 border-t border-edge pt-8 sm:grid-cols-4">
+                {PROFILE.stats.map((stat) => (
+                  <div key={stat.label}>
+                    <p className="font-display text-2xl font-bold text-paper sm:text-3xl">
+                      {stat.value}
+                    </p>
+                    <p className="mt-1 font-mono text-[10px] leading-snug text-paper-dim">
+                      {stat.label}
+                    </p>
+                  </div>
+                ))}
               </div>
             </div>
 
-            {/* Stats Strip */}
-            <div className="reveal reveal-delay-3 mx-auto mt-14 grid w-full max-w-4xl grid-cols-2 gap-3 sm:mt-16 sm:grid-cols-4 sm:gap-4">
-              {PROFILE.stats.map((stat) => (
-                <div
-                  key={stat.label}
-                  className="rounded-2xl border border-border/80 bg-card/80 px-4 py-5 text-center backdrop-blur-sm"
-                >
-                  <p className="font-display text-3xl font-medium text-foreground sm:text-4xl">
-                    {stat.value}
-                  </p>
-                  <p className="mt-1 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-                    {stat.label}
-                  </p>
-                </div>
-              ))}
-            </div>
+            <HeroChassis />
           </div>
         </section>
 
-        <div className="mx-auto max-w-6xl px-5 sm:px-6">
-          {/* About */}
-          <section id="about" className="py-16 md:py-24">
-            <SectionHead k="01 — About" title="Engineering practical AI, end to end" />
-            <div className="grid gap-8 lg:grid-cols-[1.45fr_1fr]">
-              <div className="reveal space-y-5 text-base leading-relaxed text-muted-foreground sm:text-lg">
-                {PROFILE.about.map((para) => (
-                  <p key={para}>{para}</p>
-                ))}
-                <div className="pt-2">
-                  <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
-                    Certifications & Programs
-                  </p>
-                  <div className="mt-3 grid gap-3 sm:grid-cols-3">
-                    {PROFILE.certifications.map((cert) => (
-                      <div
-                        key={cert.title}
-                        className="rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/40"
-                      >
-                        <Award size={16} className="text-primary" />
-                        <p className="mt-2 text-sm font-semibold leading-snug text-foreground">
-                          {cert.title}
-                        </p>
-                        <p className="mt-1 text-xs text-muted-foreground">
-                          {cert.issuer} · {cert.year}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
+        {/* Profile Section */}
+        <section
+          id="profile"
+          className="relative scroll-mt-20 border-t border-edge bg-ink px-5 py-24 sm:px-8 lg:py-32"
+        >
+          <div className="mx-auto max-w-7xl">
+            <SectionHeader
+              kicker="Engineer Profile"
+              title={PROFILE.headline}
+              subtitle="B.Tech Electronics & Computer Engineering, Walchand Institute of Technology (CGPA 8.39/10). Based in Pune — open to AI/ML, data analytics, and software roles."
+            />
+
+            <div className="mt-12 grid gap-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+              <div className="reveal border border-edge bg-surface p-7 sm:p-9">
+                <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-copper">
+                  Operating Model
+                </p>
+                <div className="mt-5 space-y-5 text-base leading-relaxed text-paper-muted">
+                  {PROFILE.about.map((para) => (
+                    <p key={para}>{para}</p>
+                  ))}
+                </div>
+                <div className="mt-7 flex flex-wrap items-center gap-5 border-t border-edge pt-5 font-mono text-[11px] uppercase tracking-[0.16em] text-paper-muted">
+                  <span className="inline-flex items-center gap-1.5 text-status">
+                    <span className="h-1.5 w-1.5 rounded-full bg-status" />
+                    {PROFILE.availability}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 text-paper-dim">
+                    <MapPin size={13} /> {PROFILE.location}
+                  </span>
                 </div>
               </div>
 
-              <div className="reveal reveal-delay-1 space-y-4">
-                <div className="rounded-2xl border border-border bg-card p-6">
-                  <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-secondary text-primary">
-                    <GraduationCap size={20} />
-                  </div>
-                  <p className="mt-4 font-mono text-xs uppercase tracking-wider text-muted-foreground">
+              <div className="reveal space-y-4">
+                <div className="border border-edge bg-surface p-7">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-copper">
                     Education
                   </p>
-                  <h3 className="mt-1 text-xl font-medium text-foreground">
+                  <h3 className="mt-3 font-display text-xl font-semibold text-paper">
                     {PROFILE.education.degree}
                   </h3>
-                  <p className="mt-1.5 text-sm text-muted-foreground">{PROFILE.education.school}</p>
-                  <div className="mt-4 flex flex-wrap gap-2 font-mono text-xs">
-                    <span className="rounded-full bg-secondary px-3 py-1 text-secondary-foreground">
+                  <p className="mt-1 text-sm text-paper-muted">{PROFILE.education.school}</p>
+                  <div className="mt-4 flex flex-wrap gap-2 font-mono text-[10px] uppercase tracking-[0.16em]">
+                    <span className="border border-edge bg-surface-2 px-2.5 py-1 text-copper-bright">
                       Graduated {PROFILE.education.year}
                     </span>
-                    <span className="rounded-full bg-secondary px-3 py-1 text-secondary-foreground">
+                    <span className="border border-edge bg-surface-2 px-2.5 py-1 text-paper-muted">
                       CGPA {PROFILE.education.cgpa}
                     </span>
                   </div>
                 </div>
 
-                <div className="rounded-2xl border border-border bg-card p-6">
-                  <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-secondary text-primary">
-                    <Layers size={20} />
-                  </div>
-                  <p className="mt-4 font-mono text-xs uppercase tracking-wider text-muted-foreground">
-                    Focus Areas
+                <div className="border border-edge bg-surface p-7">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-copper">
+                    Certifications & Programs
                   </p>
-                  <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
-                    <li className="flex items-start gap-2.5">
-                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
-                      Production ML pipelines, XGBoost & explainable AI (SHAP, TF-IDF)
-                    </li>
-                    <li className="flex items-start gap-2.5">
-                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
-                      Agentic & RAG apps using Gemini, Ollama & SentenceTransformers
-                    </li>
-                    <li className="flex items-start gap-2.5">
-                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
-                      Full-stack delivery with FastAPI, Next.js, PostgreSQL & Power BI
-                    </li>
+                  <ul className="mt-4 divide-y divide-edge">
+                    {PROFILE.certifications.map((cert) => (
+                      <li
+                        key={cert.title}
+                        className="flex items-start justify-between gap-4 py-3 first:pt-0 last:pb-0"
+                      >
+                        <div>
+                          <p className="text-sm font-medium text-paper">{cert.title}</p>
+                          <p className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-paper-dim">
+                            {cert.issuer}
+                          </p>
+                        </div>
+                        <span className="shrink-0 font-mono text-[10px] text-copper">
+                          {cert.year}
+                        </span>
+                      </li>
+                    ))}
                   </ul>
                 </div>
               </div>
             </div>
-          </section>
+          </div>
+        </section>
 
-          {/* Experience */}
-          <section id="experience" className="py-16 md:py-24">
-            <SectionHead k="02 — Experience" title="Where I've worked" />
-            <ol className="relative space-y-6 border-l border-border pl-6 sm:pl-8">
-              {EXPERIENCE.map((exp, idx) => (
-                <li
-                  key={exp.company}
-                  className={`reveal ${idx > 0 ? "reveal-delay-1" : ""} relative`}
-                >
-                  <span className="absolute -left-[31px] top-7 h-3 w-3 rounded-full border-2 border-primary bg-background sm:-left-[39px]" />
-                  <div className="rounded-2xl border border-border bg-card p-6 transition-all hover:border-primary/35 hover:shadow-md sm:p-7">
-                    <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-start">
-                      <div>
-                        <h3 className="text-2xl font-medium text-foreground">{exp.role}</h3>
-                        <p className="mt-1 text-sm font-semibold text-primary">
-                          {exp.company}
-                          <span className="font-normal text-muted-foreground"> · {exp.meta}</span>
-                        </p>
-                      </div>
-                      <span className="inline-flex w-fit items-center rounded-full border border-border bg-secondary/70 px-3 py-1 font-mono text-xs text-secondary-foreground">
-                        {exp.dates}
-                      </span>
-                    </div>
-                    <ul className="mt-5 space-y-2.5 text-sm leading-relaxed text-muted-foreground sm:text-base">
-                      {exp.points.map((point) => (
-                        <li key={point} className="flex gap-3">
-                          <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
-                          <span>{point}</span>
-                        </li>
-                      ))}
-                    </ul>
-                    <div className="mt-5 flex flex-wrap gap-1.5">
-                      {exp.stack.map((tech) => (
-                        <span
-                          key={tech}
-                          className="rounded-md bg-muted px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground"
-                        >
-                          {tech}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </section>
-
-          {/* Skills */}
-          <section id="skills" className="py-16 md:py-24">
-            <SectionHead
-              k="03 — Skills"
-              title="Tools & technologies"
-              subtitle="Across machine learning, generative AI, data analytics, APIs, and modern web development."
+        {/* Experience Section */}
+        <section
+          id="experience"
+          className="relative scroll-mt-20 border-t border-edge bg-ink-2 px-5 py-24 sm:px-8 lg:py-32"
+        >
+          <div className="mx-auto max-w-7xl">
+            <SectionHeader
+              kicker="Experience"
+              title="A timeline of internships and shipped work."
+              subtitle="Hands-on experience across HPC-backed AI experimentation, live APIs, and Agile full-stack product delivery."
             />
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {SKILL_GROUPS.map((group) => {
-                const Icon = SKILL_ICONS[group.category] ?? Code2;
-                return (
-                  <div
-                    key={group.category}
-                    className="reveal rounded-2xl border border-border bg-card p-6 transition-all hover:border-primary/35 hover:shadow-md"
-                  >
-                    <div className="flex items-center gap-3">
-                      <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-secondary text-primary">
-                        <Icon size={17} />
-                      </span>
-                      <h3 className="text-lg font-medium">{group.category}</h3>
-                    </div>
-                    <div className="mt-4 flex flex-wrap gap-2">
-                      {group.items.map((item) => (
-                        <span
-                          key={item}
-                          className="rounded-full border border-border/70 bg-background/80 px-3 py-1 text-xs font-medium text-foreground/85"
-                        >
-                          {item}
-                        </span>
-                      ))}
-                    </div>
+
+            <div className="reveal mt-12 grid gap-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.4fr)]">
+              <div className="space-y-3" role="tablist" aria-label="Experience roles">
+                {EXPERIENCE.map((exp, idx) => {
+                  const selected = idx === activeExpIdx;
+                  return (
+                    <button
+                      key={exp.company}
+                      type="button"
+                      role="tab"
+                      aria-selected={selected}
+                      onClick={() => setActiveExpIdx(idx)}
+                      className={`w-full border p-5 text-left transition-all ${
+                        selected
+                          ? "border-copper bg-copper-dim"
+                          : "border-edge bg-surface hover:border-line"
+                      }`}
+                    >
+                      <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-copper">
+                        {exp.index} · {exp.dates}
+                      </p>
+                      <p className="mt-2 font-display text-xl font-semibold text-paper">
+                        {exp.company}
+                      </p>
+                      <p className="mt-1 text-sm text-paper-muted">{exp.role}</p>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="border border-edge bg-surface p-7 sm:p-9">
+                <div className="flex flex-col justify-between gap-2 border-b border-edge pb-5 sm:flex-row sm:items-start">
+                  <div>
+                    <h3 className="font-display text-2xl font-semibold text-paper sm:text-3xl">
+                      {activeExp.role}
+                    </h3>
+                    <p className="mt-1.5 font-mono text-xs uppercase tracking-[0.16em] text-copper">
+                      {activeExp.company} <span className="text-paper-dim">· {activeExp.meta}</span>
+                    </p>
                   </div>
-                );
-              })}
+                  <span className="inline-flex w-fit border border-edge bg-surface-2 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-copper-bright">
+                    {activeExp.dates}
+                  </span>
+                </div>
+
+                <p className="mt-5 text-sm leading-relaxed text-paper-muted sm:text-base">
+                  {activeExp.summary}
+                </p>
+
+                <div className="mt-6">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-copper">
+                    Responsibilities
+                  </p>
+                  <ul className="mt-3 space-y-2.5 text-sm leading-relaxed text-paper-muted sm:text-base">
+                    {activeExp.points.map((pt) => (
+                      <li key={pt} className="flex gap-3">
+                        <span className="mt-2.5 h-1 w-3 shrink-0 bg-copper" />
+                        <span>{pt}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="mt-7 flex flex-wrap gap-1.5 border-t border-edge pt-5">
+                  {activeExp.stack.map((s) => (
+                    <span
+                      key={s}
+                      className="border border-edge bg-surface-2 px-2.5 py-1 font-mono text-[10px] text-paper-muted"
+                    >
+                      {s}
+                    </span>
+                  ))}
+                </div>
+              </div>
             </div>
-          </section>
+          </div>
+        </section>
 
-          {/* Projects */}
-          <section id="projects" className="py-16 md:py-24">
-            <SectionHead
-              k="04 — Projects"
-              title="Everything I've built"
-              subtitle="All portfolio projects spanning full-stack GenAI apps, machine learning pipelines, NLP classifiers, and analytics dashboards."
+        {/* Featured System Architecture */}
+        <FeaturedSystemSection />
+
+        {/* Projects Section (#projects — modeled after reference #work / #projects) */}
+        <section
+          id="projects"
+          className="relative scroll-mt-20 border-t border-edge bg-ink-2 px-5 py-24 sm:px-8 lg:py-32"
+        >
+          <div className="mx-auto max-w-7xl">
+            <SectionHeader
+              kicker="Projects"
+              title="Systems, models, and the decisions behind them."
+              subtitle="Every module below is a real project from my GitHub and résumé. Filter by domain, search by stack, or expand the architecture & key decisions."
             />
 
-            {/* Controls: Filter tabs + Search */}
-            <div className="reveal mb-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            {/* Controls bar */}
+            <div className="reveal mt-10 flex flex-col gap-4 border-y border-edge py-5 lg:flex-row lg:items-center lg:justify-between">
               <div
                 className="flex flex-wrap gap-2"
                 role="tablist"
@@ -658,23 +1023,18 @@ function Index() {
                   return (
                     <button
                       key={cat}
+                      type="button"
                       role="tab"
                       aria-selected={active}
                       onClick={() => setCategory(cat)}
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all sm:text-sm ${
+                      className={`inline-flex items-center gap-2 border px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors ${
                         active
-                          ? "border-primary bg-primary text-primary-foreground shadow-sm"
-                          : "border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground"
+                          ? "border-copper bg-copper text-ink"
+                          : "border-edge bg-surface text-paper-muted hover:border-line hover:text-paper"
                       }`}
                     >
                       <span>{cat}</span>
-                      <span
-                        className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] ${
-                          active
-                            ? "bg-primary-foreground/20 text-primary-foreground"
-                            : "bg-secondary text-secondary-foreground"
-                        }`}
-                      >
+                      <span className={`text-[10px] ${active ? "text-ink/75" : "text-copper"}`}>
                         {categoryCounts[cat]}
                       </span>
                     </button>
@@ -682,162 +1042,235 @@ function Index() {
                 })}
               </div>
 
-              <div className="relative w-full lg:w-72">
-                <Search
-                  size={15}
-                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground"
-                />
-                <input
-                  type="search"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search projects or tech…"
-                  aria-label="Search projects"
-                  className="w-full rounded-full border border-border bg-card py-2 pl-9 pr-4 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
-                />
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                <div className="relative w-full sm:w-64">
+                  <Search
+                    size={14}
+                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-paper-dim"
+                  />
+                  <input
+                    type="search"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder="Search title or tech…"
+                    aria-label="Search projects"
+                    className="w-full border border-edge bg-surface py-2 pl-9 pr-3 font-mono text-xs text-paper placeholder:text-paper-dim focus:border-copper focus:outline-none"
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={toggleAllProjects}
+                  className="shrink-0 border border-edge bg-surface px-3.5 py-2 font-mono text-[10px] uppercase tracking-[0.16em] text-copper transition-colors hover:border-copper hover:text-copper-bright"
+                >
+                  {allExpanded ? "Compact view" : "Expand all"}
+                </button>
               </div>
             </div>
 
             {filteredProjects.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-border bg-card/60 px-6 py-14 text-center">
-                <p className="text-base font-medium text-foreground">
-                  No projects match "{query}".
-                </p>
+              <div className="mt-8 border border-dashed border-edge-strong bg-surface px-6 py-16 text-center">
+                <p className="font-display text-lg text-paper">No projects match "{query}".</p>
                 <button
+                  type="button"
                   onClick={() => {
                     setCategory("All");
                     setQuery("");
                   }}
-                  className="mt-4 rounded-full border border-border bg-background px-4 py-2 text-xs font-semibold hover:border-primary hover:text-primary"
+                  className="mt-4 border border-copper bg-copper-dim px-4 py-2 font-mono text-[11px] uppercase tracking-[0.16em] text-copper-bright hover:bg-copper hover:text-ink"
                 >
-                  Clear filters
+                  Reset filters
                 </button>
               </div>
             ) : (
-              <div className="space-y-6">
-                {featuredProjects.length > 0 && (
-                  <div className="grid gap-6 md:grid-cols-2">
-                    {featuredProjects.map((project) => (
-                      <ProjectCard key={project.id} project={project} featured />
-                    ))}
-                  </div>
-                )}
-
-                {gridProjects.length > 0 && (
-                  <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                    {gridProjects.map((project) => (
-                      <ProjectCard key={project.id} project={project} />
-                    ))}
-                  </div>
-                )}
+              <div className="mt-8 grid gap-6 lg:grid-cols-2">
+                {filteredProjects.map((project) => (
+                  <ProjectCard
+                    key={project.id}
+                    project={project}
+                    expanded={expandedIds.has(project.id)}
+                    onToggle={() => toggleProject(project.id)}
+                  />
+                ))}
               </div>
             )}
 
-            {/* More on GitHub */}
-            <div className="reveal mt-8 flex flex-col items-start justify-between gap-4 rounded-2xl border border-border bg-card/70 px-6 py-5 sm:flex-row sm:items-center">
+            {/* Archive Strip */}
+            <div className="reveal mt-8 flex flex-col items-start justify-between gap-4 border border-edge bg-surface p-6 sm:flex-row sm:items-center">
               <div>
-                <p className="font-medium text-foreground">Want to see the full commit history?</p>
-                <p className="mt-0.5 text-sm text-muted-foreground">
-                  Browse all public repositories, notebooks, and experiments on GitHub.
+                <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-copper">
+                  Full Archive
+                </p>
+                <p className="mt-1 text-sm text-paper-muted">
+                  Explore notebooks, datasets, commits, and all public repositories on GitHub.
                 </p>
               </div>
               <a
                 href={`${PROFILE.github}?tab=repositories`}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex shrink-0 items-center gap-2 rounded-full border border-border bg-background px-5 py-2.5 text-sm font-semibold transition-colors hover:border-primary hover:text-primary"
+                className="inline-flex shrink-0 items-center gap-2 border border-edge-strong px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.16em] text-paper transition-colors hover:border-copper hover:text-copper-bright"
               >
-                <Github size={16} /> View all on GitHub <ArrowUpRight size={15} />
+                <Github size={14} /> github.com/tirthch25 <ArrowUpRight size={13} />
               </a>
             </div>
-          </section>
+          </div>
+        </section>
 
-          {/* Contact */}
-          <section id="contact" className="py-16 md:py-24">
-            <div className="reveal contact-surface overflow-hidden rounded-3xl text-primary-foreground shadow-2xl shadow-primary/15">
-              <div className="grid gap-10 px-6 py-12 md:grid-cols-[1.05fr_1fr] md:px-12 md:py-16">
-                <div className="flex flex-col justify-between">
-                  <div>
-                    <p className="font-mono text-xs font-medium uppercase tracking-[0.22em] opacity-75">
-                      05 — Contact
-                    </p>
-                    <h2 className="mt-4 text-3xl font-medium leading-tight md:text-5xl">
-                      Let's build something useful.
-                    </h2>
-                    <p className="mt-4 max-w-md text-sm leading-relaxed opacity-85 sm:text-base">
-                      Open to full-time roles, internships, and collaborations in AI/ML, data
-                      analytics, and full-stack development.
-                    </p>
-                  </div>
+        {/* Skills / Technology Ecosystem */}
+        <section
+          id="skills"
+          className="relative scroll-mt-20 border-t border-edge bg-ink px-5 py-24 sm:px-8 lg:py-32"
+        >
+          <div className="mx-auto max-w-7xl">
+            <SectionHeader
+              kicker="Technology Ecosystem"
+              title="A map of the stack, grouped by the job it does."
+              subtitle="Select any cluster to see how each tool fits into data pipelines, modeling, APIs, and production UIs."
+            />
 
-                  <div className="mt-8 space-y-5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <a
-                        href={`mailto:${PROFILE.email}`}
-                        className="inline-flex items-center gap-2 break-all text-sm font-medium opacity-95 transition-opacity hover:opacity-100 sm:text-base"
-                      >
-                        <Mail size={18} className="shrink-0" /> {PROFILE.email}
-                      </a>
-                      <button
-                        type="button"
-                        onClick={copyEmail}
-                        className="inline-flex items-center gap-1 rounded-full border border-primary-foreground/25 bg-primary-foreground/10 px-3 py-1 text-xs font-medium transition-colors hover:bg-primary-foreground/20"
-                        aria-label="Copy email address"
-                      >
-                        {copiedEmail ? <Check size={12} /> : <Copy size={12} />}
-                        {copiedEmail ? "Copied" : "Copy"}
-                      </button>
-                    </div>
+            <div
+              className="reveal mt-10 flex flex-wrap gap-2"
+              role="tablist"
+              aria-label="Technology clusters"
+            >
+              {SKILL_CLUSTERS.map((cluster) => {
+                const selected = cluster.id === activeCluster.id;
+                return (
+                  <button
+                    key={cluster.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    onClick={() => setActiveClusterId(cluster.id)}
+                    className={`inline-flex items-center gap-2.5 border px-4 py-2.5 font-mono text-[11px] uppercase tracking-[0.16em] transition-colors ${
+                      selected
+                        ? "border-copper bg-copper text-ink"
+                        : "border-edge bg-surface text-paper-muted hover:border-line hover:text-paper"
+                    }`}
+                  >
+                    <span>{cluster.name}</span>
+                    <span className={`text-[10px] ${selected ? "text-ink/75" : "text-copper"}`}>
+                      {cluster.items.length}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
 
-                    <div className="flex flex-wrap gap-5 text-sm font-medium">
-                      <a
-                        href={PROFILE.linkedin}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-2 opacity-85 transition-opacity hover:opacity-100"
-                      >
-                        <Linkedin size={17} /> LinkedIn
-                      </a>
-                      <a
-                        href={PROFILE.github}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-2 opacity-85 transition-opacity hover:opacity-100"
-                      >
-                        <Github size={17} /> GitHub
-                      </a>
-                      <a
-                        href={PROFILE.resume}
-                        download
-                        className="inline-flex items-center gap-2 opacity-85 transition-opacity hover:opacity-100"
-                      >
-                        <Download size={17} /> Résumé
-                      </a>
-                    </div>
-                  </div>
+            <div className="reveal mt-6 border border-edge bg-surface p-7 sm:p-9">
+              <div className="flex flex-col justify-between gap-2 border-b border-edge pb-5 sm:flex-row sm:items-end">
+                <div>
+                  <h3 className="font-display text-2xl font-semibold text-paper">
+                    {activeCluster.name}
+                  </h3>
+                  <p className="mt-1.5 text-sm text-paper-muted">{activeCluster.summary}</p>
                 </div>
+                <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-copper">
+                  {activeCluster.items.length} tools
+                </span>
+              </div>
 
-                <ContactForm />
+              <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {activeCluster.items.map((item) => (
+                  <div
+                    key={item.name}
+                    className="border border-edge bg-surface-2/60 p-4 transition-colors hover:border-line"
+                  >
+                    <p className="font-display text-base font-semibold text-paper">{item.name}</p>
+                    <p className="mt-1 text-xs leading-relaxed text-paper-muted">{item.role}</p>
+                  </div>
+                ))}
               </div>
             </div>
-          </section>
-        </div>
-      </main>
+          </div>
+        </section>
 
-      <footer className="border-t border-border py-8">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-5 text-sm text-muted-foreground sm:flex-row sm:px-6">
-          <p>
-            © {new Date().getFullYear()} {PROFILE.name}. Built with React, TanStack Start & Tailwind
-            CSS.
-          </p>
-          <a
-            href="#top"
-            className="inline-flex items-center gap-1.5 rounded-full border border-border px-3.5 py-1.5 text-xs font-medium transition-colors hover:border-primary hover:text-primary"
-          >
-            <ArrowUp size={13} /> Back to top
-          </a>
-        </div>
-      </footer>
+        {/* Contact Section */}
+        <section
+          id="contact"
+          className="relative scroll-mt-20 border-t border-edge bg-ink-2 px-5 py-24 sm:px-8 lg:py-28"
+        >
+          <div className="mx-auto max-w-7xl">
+            <div className="reveal grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+              <div className="flex flex-col justify-between">
+                <div>
+                  <p className="font-mono text-[11px] font-medium uppercase tracking-[0.28em] text-copper">
+                    Contact
+                  </p>
+                  <h2 className="mt-4 font-display text-4xl font-bold leading-[1.06] tracking-tight text-paper sm:text-5xl">
+                    Let's build something.
+                  </h2>
+                  <p className="mt-5 max-w-md text-base leading-relaxed text-paper-muted">
+                    Interested in data analytics, machine learning, or building data-driven
+                    applications? I'm open to full-time roles, internships, and collaborations.
+                  </p>
+                </div>
+
+                <div className="mt-10 space-y-6">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <a
+                      href={`mailto:${PROFILE.email}`}
+                      className="inline-flex items-center gap-2.5 break-all font-mono text-sm text-copper-bright transition-colors hover:text-paper"
+                    >
+                      <Mail size={16} className="shrink-0" />
+                      {PROFILE.email}
+                    </a>
+                    <button
+                      type="button"
+                      onClick={copyEmail}
+                      aria-label="Copy email address"
+                      className="inline-flex items-center gap-1.5 border border-edge-strong px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-paper-muted transition-colors hover:border-copper hover:text-paper"
+                    >
+                      {copiedEmail ? <Check size={11} /> : <Copy size={11} />}
+                      {copiedEmail ? "Copied" : "Copy"}
+                    </button>
+                  </div>
+
+                  <div className="flex flex-wrap gap-5 font-mono text-[11px] uppercase tracking-[0.18em] text-paper-muted">
+                    <a
+                      href={PROFILE.linkedin}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-2 transition-colors hover:text-copper-bright"
+                    >
+                      <Linkedin size={15} /> LinkedIn
+                    </a>
+                    <a
+                      href={PROFILE.github}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-2 transition-colors hover:text-copper-bright"
+                    >
+                      <Github size={15} /> GitHub
+                    </a>
+                    <a
+                      href={PROFILE.resume}
+                      download
+                      className="inline-flex items-center gap-2 transition-colors hover:text-copper-bright"
+                    >
+                      <Download size={15} /> Download Resume
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              <ContactForm />
+            </div>
+
+            <footer className="mt-20 flex flex-col items-start justify-between gap-4 border-t border-edge pt-7 sm:flex-row sm:items-center">
+              <p className="font-mono text-[11px] text-paper-dim">
+                © {new Date().getFullYear()} {PROFILE.name} · {PROFILE.role}
+              </p>
+              <a
+                href="#top"
+                className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-paper-muted transition-colors hover:text-copper-bright"
+              >
+                Back to top <ArrowUp size={13} />
+              </a>
+            </footer>
+          </div>
+        </section>
+      </main>
     </div>
   );
 }
@@ -845,12 +1278,12 @@ function Index() {
 function ContactForm() {
   const send = useServerFn(submitContact);
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
-  const field =
-    "w-full rounded-xl border border-primary-foreground/20 bg-primary-foreground/10 px-4 py-3 text-sm text-primary-foreground placeholder:text-primary-foreground/60 transition-colors focus:border-primary-foreground/70 focus:bg-primary-foreground/15 focus:outline-none";
+  const inputCls =
+    "w-full border border-edge bg-ink px-4 py-3 text-sm text-paper placeholder:text-paper-dim transition-colors focus:border-copper focus:outline-none";
 
   return (
     <form
-      className="space-y-4 rounded-2xl border border-primary-foreground/15 bg-primary-foreground/5 p-5 sm:p-6"
+      className="space-y-4 border border-edge bg-surface p-6 sm:p-8"
       onSubmit={async (e) => {
         e.preventDefault();
         const form = e.currentTarget;
@@ -872,39 +1305,60 @@ function ContactForm() {
       }}
     >
       <div className="grid gap-4 sm:grid-cols-2">
-        <input name="name" required maxLength={100} placeholder="Your name" className={field} />
-        <input
-          name="email"
-          type="email"
-          required
-          maxLength={255}
-          placeholder="Your email"
-          className={field}
-        />
+        <label className="block">
+          <span className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.2em] text-paper-dim">
+            Name
+          </span>
+          <input
+            name="name"
+            required
+            maxLength={100}
+            placeholder="Your name"
+            className={inputCls}
+          />
+        </label>
+        <label className="block">
+          <span className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.2em] text-paper-dim">
+            Email
+          </span>
+          <input
+            name="email"
+            type="email"
+            required
+            maxLength={255}
+            placeholder="you@example.com"
+            className={inputCls}
+          />
+        </label>
       </div>
-      <textarea
-        name="message"
-        required
-        maxLength={2000}
-        rows={5}
-        placeholder="Tell me about the role, project, or idea…"
-        className={field}
-      />
+      <label className="block">
+        <span className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.2em] text-paper-dim">
+          Message
+        </span>
+        <textarea
+          name="message"
+          required
+          maxLength={2000}
+          rows={5}
+          placeholder="Tell me about the role, project, or idea…"
+          className={inputCls}
+        />
+      </label>
       <button
         disabled={status === "sending"}
-        className="w-full rounded-full bg-background px-6 py-3 text-sm font-semibold text-foreground transition-transform hover:-translate-y-0.5 disabled:opacity-60"
+        className="w-full bg-copper px-6 py-3.5 font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-ink transition-colors hover:bg-copper-bright disabled:opacity-60"
       >
         {status === "sending" ? "Sending…" : "Send message"}
       </button>
       {status === "sent" && (
-        <p className="text-sm font-medium opacity-95">
-          Thanks — your message was sent. I'll get back to you soon!
+        <p className="font-mono text-xs text-status">
+          Message received — I'll get back to you soon.
         </p>
       )}
       {status === "error" && (
-        <p className="text-sm opacity-90">
-          Direct form delivery is unavailable right now. Please email me at{" "}
-          <a href={`mailto:${PROFILE.email}`} className="underline underline-offset-2">
+        <p className="text-xs text-paper-muted">
+          Direct form delivery is unavailable right now. Please email{" "}
+          <a href={`mailto:${PROFILE.email}`} className="text-copper-bright underline">
             {PROFILE.email}
           </a>
           .
@@ -915,7 +1369,7 @@ function ContactForm() {
 }
 
 function ThemeToggle() {
-  const [dark, setDark] = useState(false);
+  const [dark, setDark] = useState(true);
 
   useEffect(() => {
     setDark(document.documentElement.classList.contains("dark"));
@@ -928,17 +1382,18 @@ function ThemeToggle() {
     try {
       localStorage.setItem("theme", next ? "dark" : "light");
     } catch {
-      // Ignore storage errors in restricted contexts
+      // Ignore storage errors
     }
   };
 
   return (
     <button
+      type="button"
       onClick={toggle}
       aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
-      className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-foreground transition-colors hover:border-primary hover:text-primary"
+      className="inline-flex h-9 w-9 items-center justify-center border border-edge-strong text-paper-muted transition-colors hover:border-copper hover:text-copper-bright"
     >
-      {dark ? <Sun size={16} /> : <Moon size={16} />}
+      {dark ? <Sun size={15} /> : <Moon size={15} />}
     </button>
   );
 }
