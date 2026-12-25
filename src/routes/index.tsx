@@ -95,7 +95,7 @@ function SectionHead({ k, title, subtitle }: { k: string; title: string; subtitl
 function StatusPill({ project }: { project: Project }) {
   if (project.status === "live") {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-600/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-emerald-800 dark:text-emerald-300">
         <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
         {project.highlight}
       </span>
@@ -103,7 +103,7 @@ function StatusPill({ project }: { project: Project }) {
   }
   if (project.status === "in-progress") {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-amber-700 dark:text-amber-300">
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-600/35 bg-amber-500/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-amber-800 dark:text-amber-300">
         <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
         {project.highlight}
       </span>
@@ -119,13 +119,13 @@ function StatusPill({ project }: { project: Project }) {
 function ProjectCard({ project, featured = false }: { project: Project; featured?: boolean }) {
   return (
     <article
-      className={`group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/5 ${
+      className={`group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card transition-all duration-300 hover:-translate-y-1 hover:border-primary/45 hover:shadow-xl hover:shadow-accent/15 ${
         featured ? "p-7 md:p-8" : "p-6"
       }`}
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-primary/70 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-accent/80 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
       />
 
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -754,7 +754,7 @@ function Index() {
 
           {/* Contact */}
           <section id="contact" className="py-16 md:py-24">
-            <div className="reveal overflow-hidden rounded-3xl bg-primary text-primary-foreground shadow-xl shadow-primary/10">
+            <div className="reveal contact-surface overflow-hidden rounded-3xl text-primary-foreground shadow-2xl shadow-primary/15">
               <div className="grid gap-10 px-6 py-12 md:grid-cols-[1.05fr_1fr] md:px-12 md:py-16">
                 <div className="flex flex-col justify-between">
                   <div>

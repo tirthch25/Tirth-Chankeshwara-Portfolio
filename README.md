@@ -1,4 +1,4 @@
-# Tirth Chankeshwara — Portfolio
+# Tirth Chankeshwara: Portfolio
 
 Personal portfolio website for **Tirth Chankeshwara**, an AI/ML and Full-Stack Developer based in Pune, India. Built with **React 19**, **TanStack Start**, **Tailwind CSS v4**, and deployed on **Vercel**.
 
@@ -26,7 +26,7 @@ Personal portfolio website for **Tirth Chankeshwara**, an AI/ML and Full-Stack D
 | --- | --- | --- | --- |
 | **SmartHire AI** | Full-Stack AI | Live ATS analyzer, job matcher & interview assistant | [Code](https://github.com/tirthch25/SmartHire-AI) · [Live](https://smarthire-ai-sigma.vercel.app) |
 | **AI-Powered Weather-Resilient Crop Advisor** | Full-Stack AI | Real-time agentic advisory across 195 countries | [Code](https://github.com/tirthch25/AI-Powered-Weather-Resilient-Crop-Advisor) |
-| **NetGuard** | ML & NLP | Network intrusion detection (99.98% recall on CSE-CIC-IDS2018) | [Code](https://github.com/tirthch25/NetGuard-Machine-Learning-Based-Network-Intrusion-Detection-System) |
+| **NetGuard** | ML & NLP | Network intrusion detection (99.94% F1-score, 0.023% false-alarm rate) | [Code](https://github.com/tirthch25/NetGuard-Machine-Learning-Based-Network-Intrusion-Detection-System) |
 | **StockSense** | Analytics & BI | 30-day retail demand forecasting & 7-day restock alerts | [Code](https://github.com/tirthch25/StockSense-Sales-Forecasting-and-Restock-Alert-Dashboard) |
 | **Fake News Credibility Analyzer** | ML & NLP | Explainable TF-IDF NLP classifier (~95% accuracy) | [Code](https://github.com/tirthch25/fake-news-credibility-analyzer) |
 | **DocuQuery** | Full-Stack AI | RAG PDF Q&A chatbot with page citations *(In progress)* | [Code](https://github.com/tirthch25/DocuQuery-Document-Q-A-Chatbot-with-Page-Citations) |

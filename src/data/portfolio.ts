@@ -38,8 +38,8 @@ export const PROFILE = {
   tagline:
     "I build machine learning, GenAI, and data analytics projects that end in something you can actually use.",
   about: [
-    "I'm an AI/ML and full-stack developer with hands-on experience designing predictive models, RAG workflows, and data-driven web applications using Python, FastAPI, Next.js, Scikit-learn, and PyTorch.",
-    "Through internships at C-DAC Pune and Infosys Springboard, I've worked on PARAM Shavak HPC infrastructure, integrated LLM-powered advisory APIs, and shipped full-stack platforms in Agile teams. I enjoy taking messy real-world problems—from climate risk and network security to hiring and retail demand—and turning them into clean, interpretable tools.",
+    "I'm a B.Tech graduate in Electronics and Computer Engineering with internship experience in data processing, model evaluation, API integration, and full-stack development using Python, SQL, Power BI, FastAPI, Scikit-learn, and PyTorch.",
+    "Through internships at C-DAC Pune and Infosys Springboard, I've worked on PARAM Shavak HPC infrastructure, integrated LLM-powered advisory APIs, and shipped full-stack platforms in Agile teams. I enjoy tackling real-world challenges across data analytics, forecasting, predictive modeling, and data-driven applications.",
   ],
   email: "tirthchankeshwara@gmail.com",
   linkedin: "https://www.linkedin.com/in/tirth-chankeshwara/",
@@ -83,8 +83,9 @@ export const EXPERIENCE: ExperienceItem[] = [
     meta: "Hybrid",
     dates: "Jan 2026 – Jun 2026",
     points: [
-      "Built real-time advisory features combining external APIs with LLM-based recommendations.",
-      "Used PARAM Shavak HPC resources for model training, data processing, evaluation, and experimentation.",
+      "Built real-time advisory features by integrating APIs with LLM-based recommendations.",
+      "Used PARAM Shavak HPC resources for model training and experimentation.",
+      "Processed data, evaluated models, and supported API integration.",
     ],
     stack: ["Python", "FastAPI", "LLMs", "HPC", "APIs"],
   },
@@ -127,6 +128,7 @@ export const SKILL_GROUPS: SkillGroup[] = [
       "Pandas",
       "NumPy",
       "ARIMA",
+      "Prophet",
       "Power BI",
       "Matplotlib",
       "Seaborn",
@@ -187,8 +189,8 @@ export const PROJECTS: Project[] = [
     title: "NetGuard — Network Intrusion Detection System",
     category: "ML & NLP",
     summary:
-      "Supervised intrusion detection on CSE-CIC-IDS2018 (3.14M raw to 2.09M unique flows). Applied deduplication, Dst Port ablation (67 behavioral features), and shipped a batch-prediction Streamlit UI.",
-    highlight: "99.98% recall",
+      "Cleaned 3.1M+ network-flow records from CSE-CIC-IDS2018 (removing 1M+ duplicates before splitting), compared four classifiers with XGBoost reaching 99.94% F1-score and 0.023% false-alarm rate, and built a Streamlit batch-prediction UI.",
+    highlight: "99.94% F1-score",
     tech: ["Python", "XGBoost", "Scikit-learn", "Pandas", "Streamlit"],
     githubUrl:
       "https://github.com/tirthch25/NetGuard-Machine-Learning-Based-Network-Intrusion-Detection-System",
