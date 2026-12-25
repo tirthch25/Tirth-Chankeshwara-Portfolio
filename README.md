@@ -1,26 +1,138 @@
-# Your Digital Story
+# Tirth Chankeshwara — Portfolio
 
-Using the attached résumé, build me a modern, single-page personal portfolio website. Include: a hero with my name, professional headline, and a one-line tagline; an About section summarising my background in 2-3 sentences; an Experience timeline (role, company, dates, and 1-2 highlight bullets each); a Skills section grouped by category; a Projects / Highlights section; and a Contact section with my email and links to LinkedIn and GitHub. Use a clean, professional design with a calm colour palette, clear typography, and generous spacing. Add a sticky navigation bar, smooth scrolling between sections, and subtle entrance animations. Make it fully responsive on mobile. Where my résumé is missing something, use clearly-marked placeholder text so I can fill it in later
+Personal portfolio website for **Tirth Chankeshwara**, an AI/ML and Full-Stack Developer based in Pune, India. Built with **React 19**, **TanStack Start**, **Tailwind CSS v4**, and deployed on **Vercel**.
 
-This project was built with [Lovable](https://lovable.dev).
+**Live Site:** https://tirthchankeshwara.vercel.app
 
-**Live app**: https://tirthchankeshwara.lovable.app
+---
 
-## Build with Lovable
+## Features
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/156acd99-6d8e-4160-8ce6-e1f94952af78).
+- **Modern editorial design** using Fraunces, Manrope, and JetBrains Mono with full light/dark mode (no flash on initial load).
+- **Interactive projects explorer** showcasing all 11 projects with:
+  - Category filter tabs with live counts (`All`, `Full-Stack AI`, `ML & NLP`, `Analytics & BI`, `Full-Stack`)
+  - Real-time search across project titles, descriptions, categories, and tech stacks
+  - Featured showcase cards, status/metric badges, and direct links to source code and live demos
+- **Experience, Education & Certifications** timeline with stack tags and highlights.
+- **Sticky navigation bar** with scroll progress indicator, active section tracking, and responsive mobile drawer.
+- **Contact section** with one-click email copy and an optional server-side contact form backed by Supabase (gracefully falls back to direct email if env vars are not configured).
+- **Résumé download** served directly from `/Tirth_Chankeshwara_Resume.pdf`.
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+---
 
-## Development
+## Featured Projects
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+| Project | Category | Highlight | Links |
+| --- | --- | --- | --- |
+| **SmartHire AI** | Full-Stack AI | Live ATS analyzer, job matcher & interview assistant | [Code](https://github.com/tirthch25/SmartHire-AI) · [Live](https://smarthire-ai-sigma.vercel.app) |
+| **AI-Powered Weather-Resilient Crop Advisor** | Full-Stack AI | Real-time agentic advisory across 195 countries | [Code](https://github.com/tirthch25/AI-Powered-Weather-Resilient-Crop-Advisor) |
+| **NetGuard** | ML & NLP | Network intrusion detection (99.98% recall on CSE-CIC-IDS2018) | [Code](https://github.com/tirthch25/NetGuard-Machine-Learning-Based-Network-Intrusion-Detection-System) |
+| **StockSense** | Analytics & BI | 30-day retail demand forecasting & 7-day restock alerts | [Code](https://github.com/tirthch25/StockSense-Sales-Forecasting-and-Restock-Alert-Dashboard) |
+| **Fake News Credibility Analyzer** | ML & NLP | Explainable TF-IDF NLP classifier (~95% accuracy) | [Code](https://github.com/tirthch25/fake-news-credibility-analyzer) |
+| **DocuQuery** | Full-Stack AI | RAG PDF Q&A chatbot with page citations *(In progress)* | [Code](https://github.com/tirthch25/DocuQuery-Document-Q-A-Chatbot-with-Page-Citations) |
+| **Loan Approval Prediction Pipeline** | ML & NLP | Two-stage classification (87.75%) & regression (R² 0.951) | [Code](https://github.com/tirthch25/Loan-Approval-Prediction-Using-Machine-Learning) |
+| **EdTech Student Churn Analytics** | Analytics & BI | OULAD dropout prediction with SHAP & Power BI | [Code](https://github.com/tirthch25/EdTech-Student-Churn) |
+| **What-If Skill Investment Analyzer** | Analytics & BI | 3/6/12-month skill ROI simulation in Power BI | [Code](https://github.com/tirthch25/What-If-Skill-Investment-Analyzer) |
+| **Digital Fatigue & Attention Economy Analytics** | Analytics & BI | Behavioral modeling & ARIMA time-series forecasting | [Code](https://github.com/tirthch25/Digital-Fatigue-Attention-Economy-Analytics-) |
+| **Community Volunteering Platform** | Full-Stack | Spring Boot, Thymeleaf & MySQL volunteer app | [Code](https://github.com/tirthch25/Community-Volunteering-Platform) |
+
+---
+
+## Tech Stack
+
+- **Framework:** [TanStack Start](https://tanstack.com/start) + [TanStack Router](https://tanstack.com/router) + [React 19](https://react.dev)
+- **Build & Server:** [Vite 8](https://vite.dev) + [Nitro](https://nitro.build)
+- **Styling:** [Tailwind CSS v4](https://tailwindcss.com) + [Lucide React](https://lucide.dev)
+- **Validation & Data:** [Zod](https://zod.dev) + [Supabase](https://supabase.com) *(optional contact form)*
+- **Testing & Linting:** [Vitest](https://vitest.dev) + ESLint + Prettier + TypeScript
+- **Hosting:** [Vercel](https://vercel.com)
+
+---
+
+## Project Structure
+
+```text
+├── public/
+│   ├── favicon.ico
+│   ├── robots.txt
+│   └── Tirth_Chankeshwara_Resume.pdf
+├── src/
+│   ├── data/
+│   │   └── portfolio.ts        # Profile, experience, skills, and all project entries
+│   ├── integrations/
+│   │   └── supabase/           # Optional Supabase client & middleware for contact form
+│   ├── lib/
+│   │   └── contact.functions.ts
+│   ├── routes/
+│   │   ├── __root.tsx          # App shell, fonts, theme initialization, error boundary
+│   │   └── index.tsx           # Single-page portfolio UI
+│   ├── test/
+│   │   └── app-routing.test.tsx
+│   ├── router.tsx
+│   ├── server.ts
+│   ├── start.ts
+│   └── styles.css              # Design tokens and Tailwind theme
+├── .env.example
+├── package.json
+└── vite.config.ts
+```
+
+---
+
+## Local Development
+
+### Prerequisites
+
+- Node.js 22+
+- npm
+
+### Setup
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+git clone https://github.com/tirthch25/Tirth-Chankeshwara-Portfolio.git
+cd Tirth-Chankeshwara-Portfolio
+npm install
 npm run dev
 ```
+
+### Scripts
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the local Vite dev server |
+| `npm run build` | Build for production (Nitro auto-detects Vercel on deployment) |
+| `npm run preview` | Preview the production build locally |
+| `npm run test` | Run Vitest unit tests |
+| `npm run lint` | Run ESLint across the project |
+| `npm run format` | Format files with Prettier |
+
+---
+
+## Environment Variables (Optional)
+
+The portfolio renders and deploys with **zero required environment variables**.
+
+To enable the server-side contact form backed by Supabase (`public.contact_submissions`), copy `.env.example` to `.env` locally (or add these in **Vercel → Project Settings → Environment Variables**):
+
+- `SUPABASE_URL`
+- `SUPABASE_SERVICE_ROLE_KEY`
+
+---
+
+## Deployment on Vercel
+
+This repository is connected to Vercel and deploys automatically on every push to `main`. Nitro automatically targets Vercel (`nodejs22.x`) during `vite build`.
+
+To deploy manually with the Vercel CLI:
+
+```sh
+vercel --prod
+```
+
+---
+
+## Contact
+
+- **Email:** [tirthchankeshwara@gmail.com](mailto:tirthchankeshwara@gmail.com)
+- **LinkedIn:** [linkedin.com/in/tirth-chankeshwara](https://www.linkedin.com/in/tirth-chankeshwara/)
+- **GitHub:** [github.com/tirthch25](https://github.com/tirthch25)
