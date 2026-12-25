@@ -1,14 +1,18 @@
-# Welcome to your Lovable project
+# Your Digital Story
+
+Using the attached résumé, build me a modern, single-page personal portfolio website. Include: a hero with my name, professional headline, and a one-line tagline; an About section summarising my background in 2-3 sentences; an Experience timeline (role, company, dates, and 1-2 highlight bullets each); a Skills section grouped by category; a Projects / Highlights section; and a Contact section with my email and links to LinkedIn and GitHub. Use a clean, professional design with a calm colour palette, clear typography, and generous spacing. Add a sticky navigation bar, smooth scrolling between sections, and subtle entrance animations. Make it fully responsive on mobile. Where my résumé is missing something, use clearly-marked placeholder text so I can fill it in later
 
 This project was built with [Lovable](https://lovable.dev).
 
+**Live app**: https://tirthchankeshwara.lovable.app
+
 ## Build with Lovable
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+Continue developing this project in the [Lovable editor](https://lovable.dev/projects/156acd99-6d8e-4160-8ce6-e1f94952af78).
 
 - **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+- **Stay in sync**: every change made in Lovable is committed straight to this repository.
+- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
 
 ## Development
 
@@ -20,10 +24,3 @@ cd <repository-name>
 npm i
 npm run dev
 ```
-
-## Built with
-
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
