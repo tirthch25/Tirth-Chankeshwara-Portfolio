@@ -155,3 +155,9 @@ vercel --prod
 - **Email:** [tirthchankeshwara@gmail.com](mailto:tirthchankeshwara@gmail.com)
 - **LinkedIn:** [linkedin.com/in/tirth-chankeshwara](https://www.linkedin.com/in/tirth-chankeshwara/)
 - **GitHub:** [github.com/tirthch25](https://github.com/tirthch25)
+
+---
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
