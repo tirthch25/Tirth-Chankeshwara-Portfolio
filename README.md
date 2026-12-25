@@ -60,21 +60,26 @@ Personal portfolio website for **Tirth Chankeshwara**, an AI/ML and Full-Stack D
 │   ├── data/
 │   │   └── portfolio.ts        # Profile, experience, skills, and all project entries
 │   ├── integrations/
-│   │   └── supabase/           # Optional Supabase client & middleware for contact form
+│   │   └── supabase/           # Optional server-side Supabase client & types
 │   ├── lib/
-│   │   └── contact.functions.ts
+│   │   ├── contact.functions.ts
+│   │   ├── error-capture.ts
+│   │   └── error-page.ts
 │   ├── routes/
 │   │   ├── __root.tsx          # App shell, fonts, theme initialization, error boundary
 │   │   └── index.tsx           # Single-page portfolio UI
 │   ├── test/
-│   │   └── app-routing.test.tsx
+│   │   ├── app-routing.test.tsx
+│   │   └── setup.ts
 │   ├── router.tsx
 │   ├── server.ts
 │   ├── start.ts
 │   └── styles.css              # Design tokens and Tailwind theme
 ├── .env.example
 ├── package.json
-└── vite.config.ts
+├── tsconfig.json
+├── vite.config.ts
+└── vitest.config.ts
 ```
 
 ---
@@ -112,10 +117,24 @@ npm run dev
 
 The portfolio renders and deploys with **zero required environment variables**.
 
-To enable the server-side contact form backed by Supabase (`public.contact_submissions`), copy `.env.example` to `.env` locally (or add these in **Vercel → Project Settings → Environment Variables**):
+To enable the server-side contact form backed by Supabase, copy `.env.example` to `.env` locally (or add these in **Vercel → Project Settings → Environment Variables**):
 
 - `SUPABASE_URL`
 - `SUPABASE_SERVICE_ROLE_KEY`
+
+Create the table in Supabase SQL Editor:
+
+```sql
+CREATE TABLE public.contact_submissions (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  name text NOT NULL,
+  email text NOT NULL,
+  message text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+GRANT ALL ON public.contact_submissions TO service_role;
+ALTER TABLE public.contact_submissions ENABLE ROW LEVEL SECURITY;
+```
 
 ---
 
